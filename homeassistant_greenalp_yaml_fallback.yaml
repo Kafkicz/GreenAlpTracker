@@ -1,0 +1,6 @@
+mqtt:
+  - device_tracker:
+      name: "Agnes GreenAlp"
+      unique_id: "agnes_greenalp"
+      json_attributes_topic: "greenalp/agnes/location"
+      source_type: gps
