@@ -1,0 +1,63 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "GreenAlpTracker",
+        "description": "Nastavte GreenAlp session/login a MQTT broker, kam se budou posilat zpravy s polohou.",
+        "data": {
+          "phpsessid": "PHPSESSID",
+          "username": "GreenAlp jmeno",
+          "password": "GreenAlp heslo",
+          "refresh_session_after": "Obnovit PHPSESSID po sekundach",
+          "changed_after": "GreenAlp changedafter hodnota",
+          "gps_accuracy": "GPS presnost",
+          "mqtt_host": "MQTT broker host",
+          "mqtt_port": "MQTT broker port",
+          "mqtt_topic": "MQTT topic",
+          "mqtt_username": "MQTT uzivatel",
+          "mqtt_password": "MQTT heslo",
+          "update_interval": "Interval aktualizace v sekundach"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "GreenAlpTracker uz je nastaveny."
+    },
+    "error": {
+      "cannot_connect": "Nepodarilo se vygenerovat PHPSESSID z GreenAlp jmena a hesla.",
+      "missing_session": "Zadejte bud PHPSESSID, nebo GreenAlp jmeno i heslo."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Moznosti GreenAlpTracker",
+        "data": {
+          "phpsessid": "PHPSESSID",
+          "username": "GreenAlp jmeno",
+          "password": "GreenAlp heslo",
+          "refresh_session_after": "Obnovit PHPSESSID po sekundach",
+          "changed_after": "GreenAlp changedafter hodnota",
+          "gps_accuracy": "GPS presnost",
+          "mqtt_host": "MQTT broker host",
+          "mqtt_port": "MQTT broker port",
+          "mqtt_topic": "MQTT topic",
+          "mqtt_username": "MQTT uzivatel",
+          "mqtt_password": "MQTT heslo",
+          "update_interval": "Interval aktualizace v sekundach"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nepodarilo se vygenerovat PHPSESSID z GreenAlp jmena a hesla.",
+      "missing_session": "Zadejte bud PHPSESSID, nebo GreenAlp jmeno i heslo."
+    }
+  },
+  "entity": {
+    "device_tracker": {
+      "tracker": {
+        "name": "Poloha"
+      }
+    }
+  }
+}

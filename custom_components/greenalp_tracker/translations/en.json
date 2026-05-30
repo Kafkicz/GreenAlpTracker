@@ -1,0 +1,63 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "GreenAlpTracker",
+        "description": "Configure GreenAlp login/session and the MQTT broker used for published location messages.",
+        "data": {
+          "phpsessid": "PHPSESSID",
+          "username": "GreenAlp username",
+          "password": "GreenAlp password",
+          "refresh_session_after": "Refresh PHPSESSID after seconds",
+          "changed_after": "GreenAlp changedafter value",
+          "gps_accuracy": "GPS accuracy",
+          "mqtt_host": "MQTT broker host",
+          "mqtt_port": "MQTT broker port",
+          "mqtt_topic": "MQTT topic",
+          "mqtt_username": "MQTT username",
+          "mqtt_password": "MQTT password",
+          "update_interval": "Update interval in seconds"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "GreenAlpTracker is already configured."
+    },
+    "error": {
+      "cannot_connect": "Could not generate PHPSESSID from the GreenAlp username and password.",
+      "missing_session": "Enter either PHPSESSID or both GreenAlp username and password."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "GreenAlpTracker options",
+        "data": {
+          "phpsessid": "PHPSESSID",
+          "username": "GreenAlp username",
+          "password": "GreenAlp password",
+          "refresh_session_after": "Refresh PHPSESSID after seconds",
+          "changed_after": "GreenAlp changedafter value",
+          "gps_accuracy": "GPS accuracy",
+          "mqtt_host": "MQTT broker host",
+          "mqtt_port": "MQTT broker port",
+          "mqtt_topic": "MQTT topic",
+          "mqtt_username": "MQTT username",
+          "mqtt_password": "MQTT password",
+          "update_interval": "Update interval in seconds"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not generate PHPSESSID from the GreenAlp username and password.",
+      "missing_session": "Enter either PHPSESSID or both GreenAlp username and password."
+    }
+  },
+  "entity": {
+    "device_tracker": {
+      "tracker": {
+        "name": "Location"
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "domain": "greenalp_tracker",
+  "name": "GreenAlpTracker",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://www.greenalp.com/realtimetracker",
+  "integration_type": "device",
+  "iot_class": "cloud_polling",
+  "requirements": ["paho-mqtt==2.1.0"],
+  "version": "1.0.0"
+}

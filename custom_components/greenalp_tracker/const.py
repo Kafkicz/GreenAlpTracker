@@ -1,0 +1,29 @@
+DOMAIN = "greenalp_tracker"
+
+CONF_CHANGED_AFTER = "changed_after"
+CONF_GPS_ACCURACY = "gps_accuracy"
+CONF_MQTT_HOST = "mqtt_host"
+CONF_MQTT_PASSWORD = "mqtt_password"
+CONF_MQTT_PORT = "mqtt_port"
+CONF_MQTT_TOPIC = "mqtt_topic"
+CONF_MQTT_USERNAME = "mqtt_username"
+CONF_PHPSESSID = "phpsessid"
+CONF_REFRESH_SESSION_AFTER = "refresh_session_after"
+CONF_UPDATE_INTERVAL = "update_interval"
+
+DEFAULT_CHANGED_AFTER = "0"
+DEFAULT_GPS_ACCURACY = 10
+DEFAULT_MQTT_HOST = "core-mosquitto"
+DEFAULT_MQTT_PORT = 1883
+DEFAULT_MQTT_TOPIC = "greenalp/agnes/location"
+DEFAULT_NAME = "Agnes GreenAlp"
+DEFAULT_REFRESH_SESSION_AFTER = 21600
+DEFAULT_UPDATE_INTERVAL = 60
+DEFAULT_PHPSESSID = ""
+DEFAULT_USERNAME = ""
+DEFAULT_PASSWORD = ""
+DEFAULT_MQTT_USERNAME = ""
+DEFAULT_MQTT_PASSWORD = ""
+
+MANUFACTURER = "GreenAlp"
+MODEL = "Real-Time GPS Tracker bridge"
