@@ -16,7 +16,7 @@ from pathlib import Path
 BASE_URL = "https://www.greenalp.com/realtimetracker"
 POSITION_URL = BASE_URL + "/CurrentPosition.php?action=updatePos&changedafter={changed_after}"
 LOGIN_URL = BASE_URL + "/index.php?page=login"
-LOGIN_POST_URL = BASE_URL + "/index.php?page=home"
+LOGIN_POST_URL = BASE_URL + "/authenticate.php"
 DEFAULT_STATE_FILE = "/config/greenalp_session.json"
 
 
@@ -25,20 +25,28 @@ class GreenAlpError(RuntimeError):
 
 
 def extract_json_document(text):
-    marker = '{"loggedIn"'
-    start = text.find(marker)
-    if start == -1:
-        start = text.find("{")
-    if start == -1:
-        raise GreenAlpError("Response does not contain a JSON object.")
-
     decoder = json.JSONDecoder()
-    try:
-        document, _ = decoder.raw_decode(text[start:])
-    except json.JSONDecodeError as exc:
-        raise GreenAlpError(f"Could not parse GreenAlp JSON: {exc}") from exc
+    marker = re.search(r'\{\s*"loggedIn"\s*:', text)
+    if marker:
+        try:
+            document, _ = decoder.raw_decode(text[marker.start() :])
+        except json.JSONDecodeError as exc:
+            raise GreenAlpError(f"Could not parse GreenAlp JSON: {exc}") from exc
+        return document
 
-    return document
+    for match in re.finditer(r"\{", text):
+        try:
+            document, _ = decoder.raw_decode(text[match.start() :])
+        except json.JSONDecodeError:
+            continue
+        if isinstance(document, dict) and "loggedIn" in document:
+            return document
+
+    if "loginForm" in text or "loginwidget_password" in text:
+        raise GreenAlpError(
+            "Response does not contain GreenAlp position JSON; GreenAlp returned the login page."
+        )
+    raise GreenAlpError("Response does not contain GreenAlp position JSON.")
 
 
 def latest_location(data):
@@ -143,7 +151,7 @@ def opener_with_cookies(cookie_header):
     return opener, jar
 
 
-def request_json(opener, changed_after):
+def request_response(opener, changed_after):
     request = urllib.request.Request(
         POSITION_URL.format(changed_after=urllib.parse.quote(str(changed_after))),
         headers={
@@ -154,8 +162,11 @@ def request_json(opener, changed_after):
         },
     )
     with opener.open(request, timeout=30) as response:
-        body = response.read().decode("utf-8", errors="replace")
-        return extract_json_document(body)
+        return response.read().decode("utf-8", errors="replace")
+
+
+def request_json(opener, changed_after):
+    return extract_json_document(request_response(opener, changed_after))
 
 
 def extract_login_challenge(html):
@@ -225,6 +236,14 @@ def refresh_session(state_file, state, username, password):
 
 
 def fetch_with_session(state_file, changed_after, username, password, refresh_after_seconds=0):
+    return extract_json_document(
+        fetch_response_with_session(
+            state_file, changed_after, username, password, refresh_after_seconds
+        )
+    )
+
+
+def fetch_response_with_session(state_file, changed_after, username, password, refresh_after_seconds=0):
     state = load_state(state_file)
     if session_should_refresh(state, refresh_after_seconds):
         state = refresh_session(state_file, state, username, password)
@@ -232,7 +251,7 @@ def fetch_with_session(state_file, changed_after, username, password, refresh_af
     opener, _ = opener_with_cookies(cookie_header_from_state(state))
 
     try:
-        return request_json(opener, changed_after)
+        return request_response(opener, changed_after)
     except Exception as first_error:
         if not username or not password:
             raise GreenAlpError(
@@ -241,7 +260,7 @@ def fetch_with_session(state_file, changed_after, username, password, refresh_af
 
     state = refresh_session(state_file, state, username, password)
     opener, _ = opener_with_cookies(cookie_header_from_state(state))
-    return request_json(opener, changed_after)
+    return request_response(opener, changed_after)
 
 
 def publish_mqtt(payload, args):
@@ -268,6 +287,14 @@ def publish_mqtt(payload, args):
     subprocess.run(command, check=True)
 
 
+def print_inspection(response_body, payload):
+    print("GreenAlp response:")
+    print(response_body)
+    print()
+    print("MQTT payload:")
+    print(payload)
+
+
 def parse_args(argv):
     parser = argparse.ArgumentParser(description="Publish GreenAlp position to MQTT.")
     parser.add_argument("--state-file", default=os.environ.get("GREENALP_STATE_FILE", DEFAULT_STATE_FILE))
@@ -286,6 +313,11 @@ def parse_args(argv):
     parser.add_argument("--mqtt-password", default=os.environ.get("MQTT_PASSWORD", ""))
     parser.add_argument("--mosquitto-pub", default=os.environ.get("MOSQUITTO_PUB", "mosquitto_pub"))
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--inspect",
+        action="store_true",
+        help="Print the raw GreenAlp response and MQTT payload without publishing.",
+    )
     return parser.parse_args(argv)
 
 
@@ -293,6 +325,20 @@ def main(argv=None):
     args = parse_args(argv or sys.argv[1:])
     username = os.environ.get("GREENALP_USERNAME")
     password = os.environ.get("GREENALP_PASSWORD")
+
+    if args.inspect:
+        response_body = fetch_response_with_session(
+            args.state_file,
+            args.changed_after,
+            username,
+            password,
+            args.refresh_session_after,
+        )
+        data = extract_json_document(response_body)
+        location = latest_location(data)
+        payload = build_mqtt_payload(location, args.gps_accuracy)
+        print_inspection(response_body, payload)
+        return
 
     data = fetch_with_session(
         args.state_file,
